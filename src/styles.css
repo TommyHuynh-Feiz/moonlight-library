@@ -1484,6 +1484,9 @@ nav:not(.menu) {
   :root {
     --meadow: clamp(110px, 26svh, 160px);
   }
+}
+/* Where the day and night button would cover the picture, it gets its own line. */
+@media (max-width: 980px) {
   header .wrap {
     padding-top: 60px;
   }
