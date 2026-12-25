@@ -1,5 +1,5 @@
 import type { Theme } from '../lib/useTheme'
-import { LINE, SittingRabbit, SleepingRabbit, Snooze } from './Rabbit'
+import { LINE, Rabbit, Snooze } from './Rabbit'
 
 interface Props {
   theme: Theme
@@ -10,8 +10,8 @@ interface Props {
 }
 
 /**
- * The picture at the top: a rabbit asleep in the middle of the sun by day, and the
- * same rabbit on the moon with a star by night. Pure drawing, no logic.
+ * The picture at the top: a rabbit asleep in the middle of the sun with a sunflower by
+ * day, and on the moon with a star by night. Pure drawing, no logic.
  */
 export function Guardian({ theme, awake = false, lit = 0 }: Props) {
   const day = theme === 'light'
@@ -31,11 +31,12 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
       {day ? (
         <>
           <Sun />
-          <g transform="translate(320 172) scale(.92)">
-            <SleepingRabbit awake={awake} />
-            <svg x="-66" y="-62" width="46" height="46" viewBox="-64 -64 128 128"><use href="#sunflower" /></svg>
+          <g transform="translate(320 163) scale(.84)">
+            <path d="M-54 122C-73 122-75 103-59 100-56 87-40 87-36 96H36C40 87 56 87 59 100 75 103 73 122 54 122 46 130 30 129 24 123 14 130-14 130-24 123-30 129-46 130-54 122Z"
+              fill="#fff" stroke={LINE} strokeWidth="3.400" strokeLinejoin="round" />
+            <g className="breathe"><Rabbit awake={awake} holding="sunflower" bow="#ff9a62" /></g>
           </g>
-          {!awake && <g transform="translate(246 148) scale(.8)"><Snooze /></g>}
+          {!awake && <g transform="translate(252 136) scale(.8)"><Snooze /></g>}
           <g transform="translate(-8 -20)"><StarKey lit={lit} /></g>
         </>
       ) : (
@@ -43,11 +44,7 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
           <NightSky />
           <Moon />
           <g transform="translate(320 138)">
-            <SittingRabbit awake={awake} />
-            <svg x="-62" y="-56" width="42" height="40" viewBox="-1 -1 26 26" fill="#ff9fb8" stroke={LINE}
-              strokeWidth="1.900" strokeLinejoin="round">
-              <use href="#bow" />
-            </svg>
+            <Rabbit awake={awake} holding="star" bow="#ff9fb8" />
           </g>
           {!awake && <g transform="translate(244 116) scale(.9)"><Snooze /></g>}
           <StarKey lit={lit} />

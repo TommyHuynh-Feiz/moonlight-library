@@ -1310,12 +1310,12 @@ a.main {
 }
 /* The rabbit breathing, and the z's drifting up. */
 .breathe {
-  transform-origin: 0 62px;
+  transform-origin: 0 112px;
   animation: breathe 3.6s ease-in-out infinite alternate;
 }
 @keyframes breathe {
   to {
-    transform: scaleY(1.035);
+    transform: scaleY(1.014);
   }
 }
 .snooze path {
