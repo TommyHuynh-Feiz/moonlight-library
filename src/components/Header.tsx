@@ -2,7 +2,7 @@ import type { Book } from '../types'
 import { Icon } from './Icon'
 import { CloudEdge, MoonCat } from './MoonCat'
 
-export function Header({ books, onAdd }: { books: Book[]; onAdd: () => void }) {
+export function Header({ books, onAdd }: { books: Book[]; onAdd?: () => void }) {
   const finished = books.filter((book) => book.status === 'completed').length
   return (
     <header>
@@ -11,10 +11,10 @@ export function Header({ books, onAdd }: { books: Book[]; onAdd: () => void }) {
           <h1>Moonlight Library</h1>
           <p className="summary">
             {books.length === 0
-              ? 'Your shelves are ready for their first book.'
+              ? 'The shelves are ready for their first book.'
               : `${finished} of ${books.length} ${books.length === 1 ? 'book' : 'books'} finished`}
           </p>
-          <button className="main" onClick={onAdd}><Icon name="plus" />Add a book</button>
+          {onAdd && <button className="main" onClick={onAdd}><Icon name="plus" />Add a book</button>}
         </div>
         <MoonCat />
       </div>

@@ -24,7 +24,7 @@ export function BookCard({ book, showShelf, onOpen }: Props) {
   )
 }
 
-function SmallStars({ rating }: { rating: number }) {
+export function SmallStars({ rating }: { rating: number }) {
   return (
     <span className="mini" role="img" aria-label={`${rating} of 5 stars`}>
       {[1, 2, 3, 4, 5].map((star) => (

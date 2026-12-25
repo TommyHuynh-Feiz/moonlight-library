@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { COVER_CHARMS, COVER_COLORS, SHELVES, STARTER_GENRES } from '../constants'
 import { tidyBook, today } from '../lib/books'
 import { shrinkPhoto } from '../lib/photo'
+import { whyNotSaved } from '../lib/useLibrary'
 import type { Book } from '../types'
 import { Cover } from './Cover'
 import { PhotoButtons, usePhotoPicker } from './CoverPhoto'
@@ -16,8 +17,8 @@ interface Props {
   draft?: Book
   isNew: boolean
   genres: string[]
-  /** Returns false if the browser could not save it. */
-  onSave: (book: Book) => boolean
+  /** Throws if it could not be saved. */
+  onSave: (book: Book) => Promise<void>
   onRemove: (book: Book) => void
   onClose: (book: Book, unsaved: Book | null) => void
 }
@@ -26,10 +27,14 @@ interface Props {
  * The window for adding, editing, rating and reviewing a book. It edits its own
  * copy (`draft`), so nothing changes on the shelves until Save is pressed.
  */
-export function BookDialog({ book, draft: startDraft, isNew, genres, onSave, onRemove, onClose }: Props) {
+export function BookDialog({ book, draft: startDraft, isNew: startsNew, genres, onSave, onRemove, onClose }: Props) {
   const [draft, setDraft] = useState(startDraft ?? book)
   const [titleMissing, setTitleMissing] = useState(false)
-  const [error, setError] = useState('')
+  const [photoError, setPhotoError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
+  // Remembered from the start: a new book is already on the shelves while it is saving.
+  const [isNew] = useState(startsNew)
   const dialog = useRef<HTMLDialogElement>(null)
   const titleInput = useRef<HTMLInputElement>(null)
 
@@ -47,29 +52,35 @@ export function BookDialog({ book, draft: startDraft, isNew, genres, onSave, onR
   }, [])
 
   async function addPhoto(file: File) {
-    setError('')
+    setPhotoError('')
     try {
       change({ photo: await shrinkPhoto(file) })
     } catch {
-      setError('That file could not be opened as a photo. Try a JPG or PNG.')
+      setPhotoError('That file could not be opened as a photo. Try a JPG or PNG.')
     }
   }
   const picker = usePhotoPicker(addPhoto)
 
   function close() {
+    if (saving) return
     const changed = JSON.stringify(draft) !== JSON.stringify(book)
     onClose(book, changed ? draft : null)
   }
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
     if (!draft.title.trim()) {
       setTitleMissing(true)
       titleInput.current?.focus()
       return
     }
-    if (!onSave(tidyBook(draft, genres))) {
-      setError('Not saved: this browser’s storage is full or blocked. Removing a few cover photos frees space.')
+    setSaveError('')
+    setSaving(true)
+    try {
+      await onSave(tidyBook(draft, genres)) // Closes this window when it works.
+    } catch (error) {
+      setSaveError(whyNotSaved(error))
+      setSaving(false)
     }
   }
 
@@ -109,8 +120,8 @@ export function BookDialog({ book, draft: startDraft, isNew, genres, onSave, onR
             </div>
           </div>
           {picker.input}
-          <PhotoButtons hasPhoto={Boolean(draft.photo)} error={error} onChoose={picker.open}
-            onRemove={() => { change({ photo: undefined }); setError('') }} />
+          <PhotoButtons hasPhoto={Boolean(draft.photo)} error={photoError} onChoose={picker.open}
+            onRemove={() => { change({ photo: undefined }); setPhotoError('') }} />
 
           <div className="f">
             <label htmlFor="genre">Genre</label>
@@ -171,8 +182,11 @@ export function BookDialog({ book, draft: startDraft, isNew, genres, onSave, onR
         </div>
 
         <div className="foot">
-          {!isNew && <button type="button" className="delete" onClick={() => onRemove(book)}>Remove book</button>}
-          <button className="main">{isNew ? 'Add book' : 'Save changes'}</button>
+          {saveError && <p className="error" role="alert">{saveError}</p>}
+          {!isNew && (
+            <button type="button" className="delete" disabled={saving} onClick={() => onRemove(book)}>Remove book</button>
+          )}
+          <button className="main" disabled={saving}>{saving ? 'Saving…' : isNew ? 'Add book' : 'Save changes'}</button>
         </div>
       </form>
     </dialog>

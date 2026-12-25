@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { COVER_CHARMS, COVER_COLORS } from '../constants'
+import { photoAddress } from '../lib/github'
 import type { Book } from '../types'
 import { Icon } from './Icon'
 
@@ -8,7 +9,7 @@ type CoverBook = Pick<Book, 'title' | 'color' | 'charm' | 'photo'>
 /** A book cover: the user's photo if there is one, otherwise a drawn cover. */
 export function Cover({ book }: { book: CoverBook }) {
   if (book.photo) {
-    return <span className="cover photo"><img src={book.photo} alt="" /></span>
+    return <span className="cover photo"><img src={photoAddress(book.photo)} alt="" /></span>
   }
   const color = COVER_COLORS[book.color] ?? COVER_COLORS[0]!
   const title = book.title || 'Your book'

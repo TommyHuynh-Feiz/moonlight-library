@@ -113,6 +113,7 @@ button {
 input[type='text'],
 input[type='search'],
 input[type='date'],
+input[type='password'],
 select,
 textarea {
   width: 100%;
@@ -805,6 +806,16 @@ footer {
   padding-block: 22px;
   text-align: center;
   font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 6px;
+}
+footer button {
+  font-weight: 700;
+  padding: 0 12px;
+  text-decoration: underline;
 }
 @media (max-width: 640px) {
   nav {
@@ -890,4 +901,44 @@ footer {
 }
 .clear {
   margin-top: 16px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+li input:disabled,
+li:has(input:disabled) label {
+  cursor: default;
+}
+.foot {
+  flex-wrap: wrap;
+}
+.foot .error {
+  flex-basis: 100%;
+}
+.move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  background: #fff0c4;
+  border-radius: var(--field);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+dialog.small {
+  width: min(460px, 100%);
+}
+.facts {
+  align-content: start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.top h2 {
+  overflow-wrap: anywhere;
+}
+.review {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

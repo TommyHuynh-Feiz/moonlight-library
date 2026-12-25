@@ -1,5 +1,5 @@
-// The browser only gives a site about 5 MB of storage, and one phone photo can
-// be bigger than that. So each photo is redrawn small before it is saved.
+// One phone photo can be 5 MB or more. Each one is redrawn small before it is
+// saved, so the shelves load fast on a phone.
 const LONGEST_SIDE = 560
 
 /** Turns a picked file into a small JPEG data URL. Throws if it is not a readable image. */

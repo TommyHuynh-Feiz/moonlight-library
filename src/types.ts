@@ -24,7 +24,7 @@ export interface Book {
   /** Positions in COVER_COLORS and COVER_CHARMS. */
   color: number
   charm: number
-  /** The user's own cover picture as a data URL, if they added one. */
+  /** The user's own cover picture: a file name, or a data URL until it is saved. */
   photo?: string
   /** When it was added, in milliseconds. Used for the "Newest" sort. */
   addedAt: number
@@ -34,6 +34,12 @@ export interface CheckItem {
   id: string
   text: string
   done: boolean
+}
+
+/** Everything in library.json. */
+export interface Library {
+  books: Book[]
+  checks: CheckItem[]
 }
 
 /** The short message at the bottom of the page, with an optional button. */
