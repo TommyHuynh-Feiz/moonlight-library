@@ -18,7 +18,7 @@ export function ShelfTabs({ view, books, checks }: Props) {
   return (
     <nav aria-label="Shelves">
       {TABS.map((tab) => (
-        <a key={tab.view} href={`#${tab.view}`} aria-current={tab.view === view ? 'page' : undefined}>
+        <a key={tab.view} href={`#library/${tab.view}`} aria-current={tab.view === view ? 'page' : undefined}>
           <Icon name={tab.icon} />
           <b>{count(tab.view)}</b>
           <span>{tab.label}</span>

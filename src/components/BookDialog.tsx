@@ -158,6 +158,15 @@ export function BookDialog({ book, draft: startDraft, isNew: startsNew, genres, 
             ? <Review draft={draft} change={change} />
             : <p className="hint">Move it to Completed when you finish, then rate and review it here.</p>}
 
+          <label className="switch">
+            <input type="checkbox" checked={draft.published ?? false}
+              onChange={(event) => change({ published: event.target.checked })} />
+            <span>
+              <b>Show on my Books page</b>
+              <small>Everyone sees this book there, with its stars and review. Off keeps it in the hidden library.</small>
+            </span>
+          </label>
+
           {!draft.photo && (
             <details>
               <summary>Drawn cover style</summary>

@@ -1,4 +1,14 @@
-import type { IconName, Status, View } from './types'
+import type { IconName, Page, Status, View } from './types'
+
+/** The menu, in order. */
+export const PAGES: { page: Page; label: string }[] = [
+  { page: 'home', label: 'Home' },
+  { page: 'books', label: 'Books' },
+  { page: 'now', label: 'Now' },
+  { page: 'about', label: 'About me' },
+  { page: 'contact', label: 'Contact' },
+  { page: 'site', label: 'About site' },
+]
 
 export const SHELVES: { status: Status; label: string; icon: IconName }[] = [
   { status: 'want', label: 'Want to buy', icon: 'bag' },
@@ -28,7 +38,7 @@ export const COVER_COLORS = [
   { name: 'Pearl', background: '#fff3f8', text: '#8b0c4a', accent: '#ff7db8' },
 ]
 
-export const COVER_CHARMS: IconName[] = ['moon', 'star', 'heart', 'bow', 'spark', 'cat']
+export const COVER_CHARMS: IconName[] = ['moon', 'star', 'heart', 'bow', 'spark', 'rabbit']
 
 export const shelfLabel = (status: Status) =>
   SHELVES.find((shelf) => shelf.status === status)?.label ?? ''

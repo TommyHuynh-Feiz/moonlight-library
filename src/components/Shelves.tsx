@@ -39,7 +39,7 @@ export function Shelves({ books, view, filtering, onOpen, onAdd, onReset }: Prop
         </h2>
         <div className="books">
           {inGenre.map((book) => (
-            <BookCard key={book.id} book={book} showShelf={view === 'all'} onOpen={onOpen} />
+            <BookCard key={book.id} book={book} showShelf={view === 'all'} showPublished onOpen={onOpen} />
           ))}
         </div>
       </section>

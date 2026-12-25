@@ -7,10 +7,12 @@ interface Props {
   book: Book
   /** The "All books" page mixes shelves, so there each card names its own. */
   showShelf: boolean
+  /** Marks the books that are also on the public Books page. */
+  showPublished?: boolean
   onOpen: (book: Book) => void
 }
 
-export function BookCard({ book, showShelf, onOpen }: Props) {
+export function BookCard({ book, showShelf, showPublished, onOpen }: Props) {
   const rated = book.status === 'completed' && book.rating > 0
   return (
     <button className="book" onClick={() => onOpen(book)}>
@@ -20,6 +22,7 @@ export function BookCard({ book, showShelf, onOpen }: Props) {
       {book.author && <small>{book.author}</small>}
       {rated && <SmallStars rating={book.rating} />}
       {!rated && showShelf && <span className="tag">{shelfLabel(book.status)}</span>}
+      {showPublished && book.published && <span className="tag shown"><Icon name="sun" />On show</span>}
     </button>
   )
 }

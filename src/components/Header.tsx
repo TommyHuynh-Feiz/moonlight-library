@@ -1,13 +1,23 @@
+import type { Theme } from '../lib/useTheme'
 import type { Book } from '../types'
+import { Guardian } from './Guardian'
 import { Icon } from './Icon'
-import { CloudEdge, MoonCat } from './MoonCat'
 
-export function Header({ books, onAdd }: { books: Book[]; onAdd?: () => void }) {
+interface Props {
+  books: Book[]
+  theme: Theme
+  /** Missing for visitors, who can only look. */
+  onAdd?: () => void
+}
+
+/** The top of the hidden library. */
+export function Header({ books, theme, onAdd }: Props) {
   const finished = books.filter((book) => book.status === 'completed').length
   return (
     <header>
       <div className="wrap">
         <div>
+          <a className="back" href="#home">Back to the main site</a>
           <h1>Moonlight Library</h1>
           <p className="summary">
             {books.length === 0
@@ -16,9 +26,8 @@ export function Header({ books, onAdd }: { books: Book[]; onAdd?: () => void }) 
           </p>
           {onAdd && <button className="main" onClick={onAdd}><Icon name="plus" />Add a book</button>}
         </div>
-        <MoonCat />
+        <Guardian theme={theme} awake lit={3} />
       </div>
-      <CloudEdge />
     </header>
   )
 }

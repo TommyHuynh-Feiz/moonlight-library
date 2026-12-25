@@ -1,13 +1,16 @@
 /** The four shelves a book can sit on. */
 export type Status = 'want' | 'own' | 'reading' | 'completed'
 
-/** What the page is showing: every book, one shelf, or the checklist. */
+/** The pages of the site. The library has no button in the menu. */
+export type Page = 'home' | 'books' | 'now' | 'about' | 'contact' | 'site' | 'library'
+
+/** What the library is showing: every book, one shelf, or the checklist. */
 export type View = 'all' | Status | 'checklist'
 
 export type SortBy = 'new' | 'title' | 'author' | 'rating'
 
 export type IconName =
-  | 'moon' | 'star' | 'heart' | 'bow' | 'spark' | 'cat'
+  | 'moon' | 'sun' | 'star' | 'heart' | 'bow' | 'spark' | 'rabbit'
   | 'book' | 'bag' | 'check' | 'plus' | 'photo' | 'x'
 
 export interface Book {
@@ -21,6 +24,8 @@ export interface Book {
   review: string
   /** Finish date as YYYY-MM-DD, or '' when not finished. */
   finishedOn: string
+  /** True puts the book, its stars and its review on the Books page. */
+  published?: boolean
   /** Positions in COVER_COLORS and COVER_CHARMS. */
   color: number
   charm: number
