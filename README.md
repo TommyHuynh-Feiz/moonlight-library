@@ -6,7 +6,7 @@ by day, an owl and the moon by night. Built with React, TypeScript and Vite.
 **Try it:** https://tommyhuynh-feiz.github.io/moonlight-library/
 
 - Main pages: Home (the resume), Books, Now, About me, Contact, About site
-- A hidden library. Knock three times on the animal on the moon, or open `#library`
+- A hidden library. Knock three times on the animal at the top, or open `#library`
 - Each book has a switch that puts it, its stars and its review on the Books page
 - Day and night mode, which follows the device until the visitor picks one
 - Everyone sees the same library, on any device. Only the owner, with a key, can edit it

@@ -11,8 +11,8 @@ interface Props {
 const LINE = '#7a3346'
 
 /**
- * The picture at the top: a rabbit on the moon with the sun behind it by day, and
- * an owl on the moon by night. Pure drawing, no logic.
+ * The picture at the top: a rabbit asleep inside the sun by day, and an owl on the
+ * moon by night. Pure drawing, no logic.
  */
 export function Guardian({ theme, awake = false, lit = 0 }: Props) {
   const day = theme === 'light'
@@ -20,39 +20,66 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
     <svg className="guardian-art" viewBox="120 0 400 325" aria-hidden="true">
       <defs>
         <linearGradient id="moon-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor={day ? '#fff6dc' : '#fff0b8'} />
-          <stop offset="1" stopColor={day ? '#ffd9a8' : '#ffc46b'} />
+          <stop stopColor="#fff0b8" />
+          <stop offset="1" stopColor="#ffc46b" />
         </linearGradient>
         <linearGradient id="sun-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ffc56e" />
-          <stop offset="1" stopColor="#ff9f86" />
+          <stop stopColor="#ffdf9e" />
+          <stop offset="1" stopColor="#ffb592" />
+        </linearGradient>
+        <linearGradient id="nest-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#ffb868" />
+          <stop offset="1" stopColor="#ff9a86" />
         </linearGradient>
       </defs>
-      {day ? <Sun /> : <NightSky />}
-      {/* A crescent lying on its back, like a cradle. */}
-      <path d="M176 110A152 152 0 1 0 464 110 145 145 0 0 1 176 110Z" fill="url(#moon-fill)"
-        stroke={LINE} strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M228 260A137 137 0 0 0 330 295" fill="none" stroke="#fff" strokeWidth="6"
-        strokeLinecap="round" opacity=".7" />
-      {day ? <Rabbit awake={awake} /> : <Owl awake={awake} />}
-      <StarKey lit={lit} />
+      {day ? (
+        <>
+          <Sun />
+          {/* Made a little smaller, to fit inside the sun. */}
+          <g transform="translate(320 247) scale(.86) translate(-326 -250)"><Rabbit awake={awake} /></g>
+          <g transform="translate(-8 -20)"><StarKey lit={lit} /></g>
+        </>
+      ) : (
+        <>
+          <NightSky />
+          <Moon />
+          <Owl awake={awake} />
+          <StarKey lit={lit} />
+        </>
+      )}
     </svg>
   )
 }
 
+/** A crescent lying on its back, like a cradle. */
+function Moon() {
+  return (
+    <>
+      <path d="M176 110A152 152 0 1 0 464 110 145 145 0 0 1 176 110Z" fill="url(#moon-fill)"
+        stroke={LINE} strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M228 260A137 137 0 0 0 330 295" fill="none" stroke="#fff" strokeWidth="6"
+        strokeLinecap="round" opacity=".7" />
+    </>
+  )
+}
+
+/** A round sun with a soft nest at the bottom for the rabbit. */
 function Sun() {
   return (
     <>
-      <g className="rays" fill="#ffd08a">
+      <g fill="#ffc97c" stroke={LINE} strokeWidth="3" strokeLinejoin="round">
         {Array.from({ length: 12 }, (_, index) => (
-          <path key={index} d="M306 30Q322 16 320 0 336 14 334 30Z" transform={`rotate(${index * 30} 320 128)`} />
+          <path key={index} d="M303 52Q321 34 318 8 339 27 337 52Z" transform={`rotate(${index * 30} 320 165)`} />
         ))}
       </g>
-      <circle cx="320" cy="128" r="92" fill="url(#sun-fill)" stroke={LINE} strokeWidth="3.5" />
-      <circle cx="320" cy="128" r="78" fill="none" stroke="#fff3d6" strokeWidth="2.5" opacity=".7" />
-      <g fill="#fff" opacity=".9">
-        <path d="M130 262a17 17 0 0 1 24-22 23 23 0 0 1 42 4 15 15 0 0 1 5 29h-60a11 11 0 0 1-11-11z" />
-        <path d="M444 284a15 15 0 0 1 21-19 21 21 0 0 1 38 3 13 13 0 0 1 4 26h-53a10 10 0 0 1-10-10z" />
+      <circle cx="320" cy="165" r="122" fill="url(#sun-fill)" />
+      <path d="M214 225Q320 263 426 225A122 122 0 0 1 214 225Z" fill="url(#nest-fill)" />
+      <circle cx="320" cy="165" r="122" fill="none" stroke={LINE} strokeWidth="3.5" />
+      <path d="M216 138A108 108 0 0 1 268 70" fill="none" stroke="#fff" strokeWidth="6"
+        strokeLinecap="round" opacity=".75" />
+      <g fill="#fff" opacity=".95">
+        <path d="M130 290a17 17 0 0 1 24-22 23 23 0 0 1 42 4 15 15 0 0 1 5 29h-60a11 11 0 0 1-11-11z" />
+        <path d="M444 300a15 15 0 0 1 21-19 21 21 0 0 1 38 3 13 13 0 0 1 4 26h-53a10 10 0 0 1-10-10z" />
       </g>
     </>
   )
@@ -150,7 +177,7 @@ function Owl({ awake }: { awake: boolean }) {
   )
 }
 
-/** The key hanging from the tip of the moon. Each knock lights one of its stars. */
+/** The key hanging from the sun or the moon. Each knock lights one of its stars. */
 function StarKey({ lit }: { lit: number }) {
   return (
     <g className="key-swing" stroke={LINE} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">

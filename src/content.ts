@@ -63,7 +63,7 @@ export const aboutSite = {
   ],
   tips: [
     'The button in the top corner changes day into night. A rabbit keeps watch by day, an owl by night.',
-    'Not everything here has a button. The one resting on the moon guards a door, so knock politely: three times.',
+    'Not everything here has a button. The sleepy one at the top guards a door, so knock politely: three times.',
   ],
   builtWith: [
     'React and TypeScript, built with Vite',
