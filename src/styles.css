@@ -1346,16 +1346,7 @@ a.main {
 .show-shelf {
   overflow: clip;
 }
-/* The rabbit breathing, and the z's drifting up. */
-.breathe {
-  transform-origin: 0 112px;
-  animation: breathe 3.6s ease-in-out infinite alternate;
-}
-@keyframes breathe {
-  to {
-    transform: scaleY(1.014);
-  }
-}
+/* The z's drifting up while the rabbit sleeps. */
 .snooze path {
   animation: snooze 3.6s ease-in-out infinite;
 }

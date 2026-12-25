@@ -1,5 +1,5 @@
 import type { Theme } from '../lib/useTheme'
-import { LINE, Rabbit, Snooze } from './Rabbit'
+import { LINE, LyingRabbit, SittingRabbit, Snooze } from './Rabbit'
 
 interface Props {
   theme: Theme
@@ -9,12 +9,12 @@ interface Props {
   lit?: number
 }
 
-/** The rabbit is this size day and night, so the two pictures look equally big. */
-const SIZE = 0.84
+/** The moon is drawn at this size, so it looks as big as the sun. */
+const MOON_SIZE = 0.84
 
 /**
- * The picture at the top: a rabbit asleep in the middle of the sun with a sunflower by
- * day, and on the moon with a star by night. Pure drawing, no logic.
+ * The picture at the top: a rabbit asleep inside the sun by day, and on the moon with a
+ * star by night. Pure drawing, no logic.
  */
 export function Guardian({ theme, awake = false, lit = 0 }: Props) {
   const day = theme === 'light'
@@ -25,32 +25,31 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
           <stop stopColor="#fff0b8" />
           <stop offset="1" stopColor="#ffc46b" />
         </linearGradient>
-        <radialGradient id="sun-fill">
-          <stop stopColor="#fff1c4" />
-          <stop offset=".62" stopColor="#ffd88f" />
-          <stop offset="1" stopColor="#ffad7f" />
-        </radialGradient>
+        <linearGradient id="sun-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#ffdf9e" />
+          <stop offset="1" stopColor="#ffb592" />
+        </linearGradient>
+        <linearGradient id="nest-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#ffb868" />
+          <stop offset="1" stopColor="#ff9a86" />
+        </linearGradient>
       </defs>
       {day ? (
         <>
           <Sun />
-          <g transform={`translate(320 163) scale(${SIZE})`}>
-            <path d="M-54 122C-73 122-75 103-59 100-56 87-40 87-36 96H36C40 87 56 87 59 100 75 103 73 122 54 122 46 130 30 129 24 123 14 130-14 130-24 123-30 129-46 130-54 122Z"
-              fill="#fff" stroke={LINE} strokeWidth="3.400" strokeLinejoin="round" />
-            <g className="breathe"><Rabbit awake={awake} holding="sunflower" bow="#ff9a62" /></g>
-          </g>
-          {!awake && <g transform="translate(252 136) scale(.8)"><Snooze /></g>}
+          {/* Made a little smaller, to fit inside the sun. */}
+          <g transform="translate(320 247) scale(.86) translate(-326 -250)"><LyingRabbit awake={awake} /></g>
           <g transform="translate(-8 -20)"><StarKey lit={lit} /></g>
         </>
       ) : (
         <>
           <NightSky />
           {/* Drawn bigger, then shrunk around its middle to match the sun. */}
-          <g transform={`translate(320 166) scale(${SIZE}) translate(-320 -166)`}>
+          <g transform={`translate(320 166) scale(${MOON_SIZE}) translate(-320 -166)`}>
             <Glow />
             <Moon />
             <g transform="translate(320 138)">
-              <Rabbit awake={awake} holding="star" bow="#ff9fb8" />
+              <SittingRabbit awake={awake} />
             </g>
           </g>
           {!awake && <g transform="translate(252 124) scale(.8)"><Snooze /></g>}
@@ -73,26 +72,20 @@ function Moon() {
   )
 }
 
-/** A round sun with long rays, short rays between them, and a ring of dots like a charm. */
+/** A round sun with a soft nest at the bottom for the rabbit. */
 function Sun() {
-  const twelve = Array.from({ length: 12 }, (_, index) => index * 30)
   return (
     <>
-      <g stroke={LINE} strokeWidth="3" strokeLinejoin="round">
-        {twelve.map((turn) => (
-          <g key={turn} transform={`rotate(${turn} 320 165)`}>
-            <path d="M303 52Q321 34 318 8 339 27 337 52Z" fill="#ffc97c" />
-            <path d="M311 50Q320 40 320 26 329 40 329 50Z" fill="#ff9f7d" transform="rotate(15 320 165)" />
-          </g>
+      <g fill="#ffc97c" stroke={LINE} strokeWidth="3" strokeLinejoin="round">
+        {Array.from({ length: 12 }, (_, index) => (
+          <path key={index} d="M303 52Q321 34 318 8 339 27 337 52Z" transform={`rotate(${index * 30} 320 165)`} />
         ))}
       </g>
-      <circle cx="320" cy="165" r="120" fill="url(#sun-fill)" stroke={LINE} strokeWidth="3.500" />
-      <circle cx="320" cy="165" r="110" fill="none" stroke="#fff" strokeWidth="2" opacity=".8" />
-      <g fill="#fff" opacity=".9">
-        {twelve.map((turn) => (
-          <circle key={turn} cx="320" cy="55" r={turn % 90 ? 2.6 : 4.6} transform={`rotate(${turn} 320 165)`} />
-        ))}
-      </g>
+      <circle cx="320" cy="165" r="122" fill="url(#sun-fill)" />
+      <path d="M214 225Q320 263 426 225A122 122 0 0 1 214 225Z" fill="url(#nest-fill)" />
+      <circle cx="320" cy="165" r="122" fill="none" stroke={LINE} strokeWidth="3.5" />
+      <path d="M216 138A108 108 0 0 1 268 70" fill="none" stroke="#fff" strokeWidth="6"
+        strokeLinecap="round" opacity=".75" />
       <g fill="#fff" opacity=".95">
         <path d="M130 290a17 17 0 0 1 24-22 23 23 0 0 1 42 4 15 15 0 0 1 5 29h-60a11 11 0 0 1-11-11z" />
         <path d="M444 300a15 15 0 0 1 21-19 21 21 0 0 1 38 3 13 13 0 0 1 4 26h-53a10 10 0 0 1-10-10z" />
