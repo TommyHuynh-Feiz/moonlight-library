@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { fetchPhoto, photoAddress } from './github'
 
-/** The key, for covers inside the library. null on the main site, where photos are public. */
+/** The key, on the owner's device. null for visitors, who get the public photos. */
 export const PhotoKey = createContext<string | null>(null)
 
 /** The address to show a cover photo from. undefined while a private one is loading. */

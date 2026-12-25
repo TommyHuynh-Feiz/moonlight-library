@@ -37,8 +37,13 @@ export function App() {
   const scroller = useRef<HTMLDivElement>(null)
 
   const inLibrary = page === 'library'
-  // Waits for saving to finish, so the main site never shows the list from before it.
-  const shown = useShownBooks(!inLibrary && !saving)
+  // With the key on this device, the main site uses the library's own list. That one is
+  // always up to date, while the public list can be a few minutes behind for visitors.
+  const owner = key !== null && !failed
+  const visitor = useShownBooks(!inLibrary && !owner)
+  const shown = owner
+    ? { books: library && library.books.filter((book) => book.published), failed: false, load }
+    : visitor
 
   useEffect(() => {
     const label = inLibrary ? 'Library' : PAGES.find((item) => item.page === page)?.label
@@ -52,18 +57,16 @@ export function App() {
   }, [inLibrary])
 
   return (
-    <>
+    <PhotoKey value={owner ? key : null}>
       <div className="star-fall" aria-hidden="true" />
       <Sunflowers />
       <div className="scroller" ref={scroller}>
         <ThemeButton theme={theme} onToggle={toggle} />
         {page === 'library' ? key ? (
-          <PhotoKey value={key}>
-            <Library
-              library={library} failed={failed} saving={saving} onRetry={load} edit={edit} onLock={lock}
-              view={view} theme={theme} setToast={setToast}
-            />
-          </PhotoKey>
+          <Library
+            library={library} failed={failed} saving={saving} onRetry={load} edit={edit} onLock={lock}
+            view={view} theme={theme} setToast={setToast}
+          />
         ) : (
           <LockScreen theme={theme} onUnlock={unlock} />
         ) : (
@@ -83,6 +86,6 @@ export function App() {
         }} />
       )}
       <Toast message={toast} onDone={() => setToast(null)} />
-    </>
+    </PhotoKey>
   )
 }

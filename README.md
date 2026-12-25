@@ -93,7 +93,8 @@ down to components, which show it and call functions like `onSave` when the user
   on it and tries again, so neither edit is lost.
 - **What if saving fails?** The edit is taken off the page again, the user sees why, and the
   book window stays open with everything they typed.
-- **Can visitors see an older list?** Rarely. They read the newest list through GitHub's API,
+- **Can visitors see an older list?** Rarely, and the owner never does: with the key on the
+  device, the main pages use the library's own list. Visitors read the newest list through GitHub's API,
   which allows 60 reads an hour per internet connection without a key. Past that, the site
   uses the public copy of the file, which can be up to 5 minutes old.
 - **Why does the book window keep a `draft`?** So typing does not change the shelves until
