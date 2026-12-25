@@ -31,7 +31,7 @@ export function Rabbit({ awake }: { awake: boolean }) {
       <path d="M249 211h8l-4 4.500z" fill="#f0708c" stroke="#f0708c" strokeWidth="2.500" />
       <path d="M253 217v3M245 221q4 4 8-1 4 5 8 1" fill="none" strokeWidth="2.800" />
       <path d="M222 244c-3-14 28-16 30-2 1 11-28 12-30 2zM264 246c-3-14 28-16 30-2 1 11-28 12-30 2z" fill="#fff" />
-      <svg x="286" y="138" width="44" height="42" viewBox="-1 -1 26 26" fill="#ff9a62" strokeWidth="1.900">
+      <svg x="286" y="138" width="44" height="42" viewBox="-1 -1 26 26" fill="#ff7fa6" strokeWidth="1.900">
         <use href="#bow" />
       </svg>
     </g>
