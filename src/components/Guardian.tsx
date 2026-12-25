@@ -9,6 +9,9 @@ interface Props {
   lit?: number
 }
 
+/** The rabbit is this size day and night, so the two pictures look equally big. */
+const SIZE = 0.84
+
 /**
  * The picture at the top: a rabbit asleep in the middle of the sun with a sunflower by
  * day, and on the moon with a star by night. Pure drawing, no logic.
@@ -31,7 +34,7 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
       {day ? (
         <>
           <Sun />
-          <g transform="translate(320 163) scale(.84)">
+          <g transform={`translate(320 163) scale(${SIZE})`}>
             <path d="M-54 122C-73 122-75 103-59 100-56 87-40 87-36 96H36C40 87 56 87 59 100 75 103 73 122 54 122 46 130 30 129 24 123 14 130-14 130-24 123-30 129-46 130-54 122Z"
               fill="#fff" stroke={LINE} strokeWidth="3.400" strokeLinejoin="round" />
             <g className="breathe"><Rabbit awake={awake} holding="sunflower" bow="#ff9a62" /></g>
@@ -42,12 +45,16 @@ export function Guardian({ theme, awake = false, lit = 0 }: Props) {
       ) : (
         <>
           <NightSky />
-          <Moon />
-          <g transform="translate(320 138)">
-            <Rabbit awake={awake} holding="star" bow="#ff9fb8" />
+          {/* Drawn bigger, then shrunk around its middle to match the sun. */}
+          <g transform={`translate(320 166) scale(${SIZE}) translate(-320 -166)`}>
+            <Glow />
+            <Moon />
+            <g transform="translate(320 138)">
+              <Rabbit awake={awake} holding="star" bow="#ff9fb8" />
+            </g>
           </g>
-          {!awake && <g transform="translate(244 116) scale(.9)"><Snooze /></g>}
-          <StarKey lit={lit} />
+          {!awake && <g transform="translate(252 124) scale(.8)"><Snooze /></g>}
+          <g transform="translate(-23 9)"><StarKey lit={lit} /></g>
         </>
       )}
     </svg>
@@ -59,7 +66,7 @@ function Moon() {
   return (
     <>
       <path d="M176 110A152 152 0 1 0 464 110 145 145 0 0 1 176 110Z" fill="url(#moon-fill)"
-        stroke={LINE} strokeWidth="3.5" strokeLinejoin="round" />
+        stroke={LINE} strokeWidth="4.200" strokeLinejoin="round" />
       <path d="M228 260A137 137 0 0 0 330 295" fill="none" stroke="#fff" strokeWidth="6"
         strokeLinecap="round" opacity=".7" />
     </>
@@ -97,17 +104,23 @@ function Sun() {
 function NightSky() {
   const stars = [[150, 60, 22], [212, 28, 14], [430, 34, 20], [488, 84, 14], [140, 190, 14], [486, 214, 22]]
   return (
+    <g fill="#ffe3b0">
+      {stars.map(([x = 0, y = 0, size = 0], index) => (
+        <svg key={x} className={index % 2 ? 'tw b' : 'tw'} x={x - size / 2} y={y - size / 2}
+          width={size} height={size} viewBox="0 0 24 24">
+          <use href="#spark" />
+        </svg>
+      ))}
+    </g>
+  )
+}
+
+/** Soft light around the rabbit on the moon. */
+function Glow() {
+  return (
     <>
       <circle cx="320" cy="150" r="138" fill="#ffb3c7" opacity=".14" />
       <circle cx="320" cy="150" r="108" fill="#ffc79a" opacity=".14" />
-      <g fill="#ffe3b0">
-        {stars.map(([x = 0, y = 0, size = 0], index) => (
-          <svg key={x} className={index % 2 ? 'tw b' : 'tw'} x={x - size / 2} y={y - size / 2}
-            width={size} height={size} viewBox="0 0 24 24">
-            <use href="#spark" />
-          </svg>
-        ))}
-      </g>
     </>
   )
 }
