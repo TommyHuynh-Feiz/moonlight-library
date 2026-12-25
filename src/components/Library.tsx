@@ -3,14 +3,12 @@ import { shelfLabel } from '../constants'
 import { genresOf, newBook, visibleBooks } from '../lib/books'
 import { newPhoto, type Edit } from '../lib/github'
 import type { Theme } from '../lib/useTheme'
-import { whyNotSaved } from '../lib/useLibrary'
+import { whyNotSaved, type Failure } from '../lib/useLibrary'
 import type { Book, CheckItem, Library as LibraryData, SortBy, ToastMessage, View } from '../types'
-import { BookDetails } from './BookDetails'
 import { BookDialog } from './BookDialog'
 import { Checklist } from './Checklist'
 import { GenreChips } from './GenreChips'
 import { Header } from './Header'
-import { KeyDialog } from './KeyDialog'
 import { MoveBooks } from './MoveBooks'
 import { Shelves } from './Shelves'
 import { ShelfTabs } from './ShelfTabs'
@@ -24,29 +22,24 @@ const putBook = (books: Book[], book: Book) =>
 
 interface Props {
   library: LibraryData | null
-  failed: boolean
+  failed: Failure | null
   saving: boolean
   onRetry: () => void
   /** Finishes when the edit is saved, and throws if it could not be. */
   edit: (edit: Edit) => Promise<void>
-  hasKey: boolean
-  onKey: (key: string | null) => void
+  onLock: () => void
   view: View
   theme: Theme
   setToast: (toast: ToastMessage | null) => void
 }
 
 /**
- * The hidden library: every book, the checklist, and all the editing.
- *
- * Everyone who finds it can look. The buttons that change things only appear with a
- * key, and GitHub checks the key on every save, so hiding buttons is not what
- * protects it.
+ * The private library: every book, the checklist, and all the editing. App only shows
+ * it after the key has been entered, and without the key there is nothing to load.
  */
-export function Library({ library, failed, saving, onRetry, edit, hasKey, onKey, view, theme, setToast }: Props) {
+export function Library({ library, failed, saving, onRetry, edit, onLock, view, theme, setToast }: Props) {
   const books = library?.books ?? []
   const checks = library?.checks ?? []
-  const canEdit = hasKey && library !== null
 
   const [search, setSearch] = useState('')
   const [genreFilter, setGenreFilter] = useState('')
@@ -54,7 +47,6 @@ export function Library({ library, failed, saving, onRetry, edit, hasKey, onKey,
 
   // The book that is open. `draft` holds unsaved typing after "Keep editing".
   const [open, setOpen] = useState<{ book: Book; draft?: Book } | null>(null)
-  const [askingKey, setAskingKey] = useState(false)
 
   // Worked out from the state on every render, so they can never be out of date.
   const genres = genresOf(books)
@@ -144,22 +136,26 @@ export function Library({ library, failed, saving, onRetry, edit, hasKey, onKey,
 
   return (
     <>
-      <Header books={books} theme={theme} onAdd={canEdit ? () => startBook() : undefined} />
+      <Header books={books} theme={theme} onAdd={library ? () => startBook() : undefined} />
       <main className="wrap">
-        <ShelfTabs view={view} books={books} checks={checks} />
-        {canEdit && <MoveBooks edit={edit} onMessage={(text) => setToast({ text })} />}
+        {!failed && <ShelfTabs view={view} books={books} checks={checks} />}
+        {library && <MoveBooks edit={edit} onMessage={(text) => setToast({ text })} />}
         {!library ? (
           <div className="empty" role="status">
             {failed ? (
               <>
                 <h2>The library could not be opened</h2>
-                <p>Check your internet, then try again.</p>
+                <p>
+                  {failed === 'offline'
+                    ? 'Check your internet, then try again.'
+                    : 'Your key needs permission for the private library on GitHub.'}
+                </p>
                 <button className="main" onClick={onRetry}>Try again</button>
               </>
             ) : <p>Opening the library…</p>}
           </div>
         ) : view === 'checklist' ? (
-          <Checklist items={checks} onChange={canEdit ? changeChecks : undefined} />
+          <Checklist items={checks} onChange={changeChecks} />
         ) : (
           <>
             <Toolbar
@@ -172,25 +168,21 @@ export function Library({ library, failed, saving, onRetry, edit, hasKey, onKey,
               view={view}
               filtering={search.trim() !== '' || genre !== ''}
               onOpen={(book) => { setToast(null); setOpen({ book }) }}
-              onAdd={canEdit ? () => startBook() : undefined}
+              onAdd={() => startBook()}
               onReset={() => { setSearch(''); setGenreFilter('') }}
             />
-            {canEdit && <GenreChips used={genres} onPick={startBook} />}
+            <GenreChips used={genres} onPick={startBook} />
           </>
         )}
       </main>
       <footer>
-        {canEdit ? (
-          <>
-            <span role="status">{saving ? 'Saving…' : 'Everything is saved online.'}</span>
-            <button disabled={saving} onClick={() => onKey(null)}>Lock editing</button>
-          </>
-        ) : (
-          <button onClick={() => setAskingKey(true)}>Edit my library</button>
-        )}
+        <span role="status">
+          {saving ? 'Saving…' : library ? 'Everything is saved online.' : ''}
+        </span>
+        <button disabled={saving} onClick={onLock}>Lock the library</button>
       </footer>
 
-      {open && (canEdit ? (
+      {open && (
         <BookDialog
           key={open.book.id}
           book={open.book}
@@ -200,18 +192,6 @@ export function Library({ library, failed, saving, onRetry, edit, hasKey, onKey,
           onSave={saveBook}
           onRemove={removeBook}
           onClose={closeDialog}
-        />
-      ) : (
-        <BookDetails book={open.book} onClose={() => setOpen(null)} />
-      ))}
-      {askingKey && (
-        <KeyDialog
-          onUnlock={(next) => {
-            onKey(next)
-            setAskingKey(false)
-            setToast({ text: 'You can edit your library now' })
-          }}
-          onClose={() => setAskingKey(false)}
         />
       )}
     </>

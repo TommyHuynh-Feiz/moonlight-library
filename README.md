@@ -1,15 +1,16 @@
 # Moonlight
 
-A personal site in peach and pink, with a hidden book library. A rabbit and the sun keep watch
+A personal site in peach and pink, with a private book library. A rabbit and the sun keep watch
 by day, an owl and the moon by night. Built with React, TypeScript and Vite.
 
 **Try it:** https://tommyhuynh-feiz.github.io/moonlight-library/
 
 - Main pages: Home (the resume), Books, Now, About me, Contact, About site
-- A hidden library. Knock three times on the animal at the top, or open `#library`
+- A private library behind a key. Knock three times on the animal at the top, or open `#library`
 - Each book has a switch that puts it, its stars and its review on the Books page
 - Day and night mode, which follows the device until the visitor picks one
-- Everyone sees the same library, on any device. Only the owner, with a key, can edit it
+- Everyone sees the books on show. Only the owner, with the key, can open and edit the library,
+  and it is the same on every device
 - Shelves by status, with a section for each genre
 - Add, edit, remove (with Undo), search and sort
 - Star ratings and reviews for finished books
@@ -42,13 +43,16 @@ at the link above. The `main` branch holds the code. Editing books does not need
 
 ## How it works
 
-**The books are files on GitHub.** They live in a second repo,
-[moonlight-library-data](https://github.com/TommyHuynh-Feiz/moonlight-library-data): one
-`library.json` and a folder of cover photos. Visitors read the file. The owner's browser also
-writes it, through GitHub's API, using a key that only works on that repo.
+**The books are files on GitHub, in two repos.** `moonlight-library-private` has everything:
+every book, the checklist and the cover photos. Only the owner's key can read it.
+[moonlight-library-data](https://github.com/TommyHuynh-Feiz/moonlight-library-data) is public
+and only has the books on show. Visitors read that one. The owner's browser saves to the
+private one first, through GitHub's API, and then makes the public one match.
 
-**Data flows down, events go up.** `App.tsx` owns what the whole site shares. It passes that down to components, which show them and call functions like `onSave` when the user
-does something.
+**The key** is a GitHub fine-grained token. It needs both repos, with "Contents: read and write".
+
+**Data flows down, events go up.** `App.tsx` owns what the whole site shares. It passes that
+down to components, which show it and call functions like `onSave` when the user does something.
 
 | File | What it does |
 | --- | --- |
@@ -56,11 +60,14 @@ does something.
 | `src/content.ts` | The words on the main pages. |
 | `src/App.tsx` | Picks the main site or the library, and holds what both share. |
 | `src/components/Site.tsx` | The main site: picture, menu, side box and the open page. |
-| `src/components/Library.tsx` | The hidden library: add, edit, remove and undo. |
+| `src/components/LockScreen.tsx` | Asks for the key before the library. |
+| `src/components/Library.tsx` | The private library: add, edit, remove and undo. |
 | `src/components/Guardian.tsx` | The rabbit and the owl, drawn as SVG. |
 | `src/lib/github.ts` | Every request to GitHub: read, save, check the key. |
 | `src/lib/useLibrary.ts` | A custom hook: loads the library and saves edits one batch at a time. |
-| `src/lib/useKey.ts` | A custom hook: remembers the editing key on this device. |
+| `src/lib/useShownBooks.ts` | A custom hook: loads the books on show for the main site. |
+| `src/lib/usePhoto.ts` | A custom hook: shows a cover, also a private one. |
+| `src/lib/useKey.ts` | A custom hook: remembers the key, for this tab or this device. |
 | `src/lib/usePage.ts` | A custom hook: keeps the open page in the address. |
 | `src/lib/useTheme.ts` | A custom hook: day or night. |
 | `src/lib/books.ts` | Plain functions: filter, sort, tidy. No React. |
@@ -71,13 +78,13 @@ does something.
 ### Questions worth being able to answer
 
 - **Why no database?** There is one owner and one list, so a file is enough. It is free, never
-  sleeps, and GitHub keeps every old version. With many editors, or private lists, a database
-  would be the right choice.
-- **What stops visitors from editing?** GitHub does. It refuses any save without a valid key.
-  Hiding the buttons is only for a tidy page.
-- **Where is the key?** In the owner's browser (`localStorage`), never in the code. It can
-  change the books and nothing else, so losing it cannot harm the website, and it can be
-  cancelled on GitHub at any time.
+  sleeps, and GitHub keeps every old version. With many editors, each with their own list, a
+  database would be the right choice.
+- **Can someone get past the lock screen?** Only the screen, not the lock. The books are not in
+  the page or in a public file. GitHub hands them over only to a valid key.
+- **Where is the key?** In the owner's browser: until the tab closes, or for longer with "Stay
+  unlocked". It is never in the code. It only works on the two book repos, and can be cancelled
+  on GitHub at any time.
 - **What if two devices save at once?** Each save names the version it started from. If that
   is not the newest, GitHub answers 409. The site then loads the newest list, redoes the edit
   on it and tries again, so neither edit is lost.
@@ -92,8 +99,7 @@ does something.
   so storing it would only create a second copy that could go out of date.
 - **How does night mode work?** Every color is a CSS variable. `<html data-theme="dark">` swaps
   the values, so no component needs to know about it, except the picture.
-- **What are the limits?** The library is hidden, not private. Anyone who finds the door, or the
-  data repo, can read every book, also those not on the Books page. Removed photos stay in the
-  history.
+- **What are the limits?** The public repo keeps its history, so a book that was on show once can
+  still be found there after it is switched off.
 
 `original/index.html` is the first version, written as a single HTML file with no framework.

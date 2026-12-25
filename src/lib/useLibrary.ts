@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Library } from '../types'
-import { GitHubError, readPublic, readWithKey, saveEdits, type Edit, type Version } from './github'
+import {
+  forgetPhotos, GitHubError, readLibrary, saveEdits, shownIsCurrent, updateShown, type Edit, type Version,
+} from './github'
 
 interface WaitingEdit extends Edit {
   finish: (error?: unknown) => void
 }
 
+/** Why the library could not be opened. */
+export type Failure = 'not allowed' | 'offline'
+
 const apply = (library: Library, edits: Edit[]) =>
   edits.reduce((current, edit) => edit.change(current), library)
 
 /**
- * Loads the library and saves edits to it.
+ * Loads the library and saves edits to it. Does nothing while there is no key.
  *
  * An edit shows on the page straight away and then waits in line to be saved. If
  * saving fails it is taken off the page again, so the page never shows something
  * that is not really saved.
  */
-export function useLibrary(key: string | null, onBadKey: () => void) {
+export function useLibrary(key: string | null, onBadKey: () => void, onNotShown: () => void) {
   const [library, setLibrary] = useState<Library | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<Failure | null>(null)
   const [saving, setSaving] = useState(false)
 
   // Refs, because the saving below keeps running between renders.
@@ -31,19 +36,33 @@ export function useLibrary(key: string | null, onBadKey: () => void) {
     if (saved.current) setLibrary(apply(saved.current.library, waiting.current))
   }
 
-  const load = useCallback(async () => {
-    const thisLoad = ++loads.current
-    setFailed(false)
+  /** Brings the public Books page up to date. If it fails, the next load or save tries again. */
+  async function matchShown() {
+    if (!key || !saved.current) return
     try {
-      const version = await (key ? readWithKey(key) : readPublic())
+      saved.current = await updateShown(key, saved.current)
+    } catch {
+      onNotShown()
+    }
+  }
+
+  const load = useCallback(async () => {
+    if (!key) return
+    const thisLoad = ++loads.current
+    setFailed(null)
+    try {
+      const version = await readLibrary(key)
       // Skip the answer if a newer load or a save has started since.
       if (thisLoad !== loads.current) return
       saved.current = version
       show()
+      if (!shownIsCurrent(version)) work()
     } catch (error) {
       if (thisLoad !== loads.current) return
-      if (key && error instanceof GitHubError && error.status === 401) onBadKey()
-      else setFailed(true)
+      const status = error instanceof GitHubError ? error.status : 0
+      if (status === 401) onBadKey()
+      // The key itself is fine, so it is kept. GitHub only ever shows a key once.
+      else setFailed(status === 404 ? 'not allowed' : 'offline')
     }
   }, [key])
 
@@ -51,6 +70,7 @@ export function useLibrary(key: string | null, onBadKey: () => void) {
   useEffect(() => {
     saved.current = null
     setLibrary(null)
+    if (!key) forgetPhotos()
     load()
     const refresh = () => {
       if (document.visibilityState === 'visible' && !busy.current) load()
@@ -67,12 +87,16 @@ export function useLibrary(key: string | null, onBadKey: () => void) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [saving])
 
-  /** Saves everything in line, a batch at a time, until the line is empty. */
+  /** Saves everything in line, a batch at a time, then updates the Books page. */
   async function work() {
     if (busy.current || !key) return
     busy.current = true
     setSaving(true)
-    while (waiting.current.length > 0) {
+    do {
+      if (waiting.current.length === 0) {
+        await matchShown()
+        continue
+      }
       const batch = waiting.current
       let problem: unknown
       try {
@@ -84,7 +108,8 @@ export function useLibrary(key: string | null, onBadKey: () => void) {
       waiting.current = waiting.current.slice(batch.length)
       show()
       batch.forEach((edit) => edit.finish(problem))
-    }
+      if (waiting.current.length === 0) await matchShown()
+    } while (waiting.current.length > 0)
     busy.current = false
     setSaving(false)
   }

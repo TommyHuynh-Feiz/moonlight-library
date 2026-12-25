@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BookDetails } from './components/BookDetails'
 import { Library } from './components/Library'
+import { LockScreen } from './components/LockScreen'
 import { MagicCircle } from './components/MagicCircle'
 import { Site } from './components/Site'
 import { ThemeButton } from './components/ThemeButton'
@@ -10,27 +11,32 @@ import { site } from './content'
 import { useKey } from './lib/useKey'
 import { useLibrary } from './lib/useLibrary'
 import { usePage } from './lib/usePage'
+import { PhotoKey } from './lib/usePhoto'
+import { useShownBooks } from './lib/useShownBooks'
 import { useTheme } from './lib/useTheme'
 import type { Book, ToastMessage } from './types'
 
 /**
- * App holds what the whole site shares: the open page, day or night, and the books.
- * It shows either the main site or the hidden library.
+ * App holds what the whole site shares: the open page, day or night, and the key.
+ * It shows the main site, or the private library once the key has been entered.
  */
 export function App() {
   const { page, view } = usePage()
   const { theme, toggle } = useTheme()
-  const [key, setKey] = useKey()
+  const { key, unlock, lock } = useKey()
   const { library, failed, saving, load, edit } = useLibrary(key, () => {
-    setKey(null)
-    setToast({ text: 'Your key has stopped working, so you need a new one to edit.' })
-  })
+    lock()
+    setToast({ text: 'Your key has stopped working, so you need a new one.' })
+  }, () => setToast({ text: 'Your Books page could not be updated. It tries again with your next change.' }))
 
   const [openBook, setOpenBook] = useState<Book | null>(null)
   const [casting, setCasting] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
 
   const inLibrary = page === 'library'
+  // Waits for saving to finish, so the main site never shows the list from before it.
+  const shown = useShownBooks(!inLibrary && !saving)
+
   useEffect(() => {
     const label = inLibrary ? 'Library' : PAGES.find((item) => item.page === page)?.label
     document.title = `${label} · ${site.name}`
@@ -44,17 +50,19 @@ export function App() {
     <>
       <div className="star-fall" aria-hidden="true" />
       <ThemeButton theme={theme} onToggle={toggle} />
-      {page === 'library' ? (
-        <Library
-          library={library} failed={failed} saving={saving} onRetry={load} edit={edit}
-          hasKey={key !== null} onKey={setKey}
-          view={view} theme={theme} setToast={setToast}
-        />
+      {page === 'library' ? key ? (
+        <PhotoKey value={key}>
+          <Library
+            library={library} failed={failed} saving={saving} onRetry={load} edit={edit} onLock={lock}
+            view={view} theme={theme} setToast={setToast}
+          />
+        </PhotoKey>
+      ) : (
+        <LockScreen theme={theme} onUnlock={unlock} />
       ) : (
         <Site
           page={page} theme={theme}
-          books={library && library.books.filter((book) => book.published)}
-          failed={failed} onRetry={load}
+          books={shown.books} failed={shown.failed} onRetry={shown.load}
           onOpenBook={setOpenBook}
           onOpenDoor={() => setCasting(true)}
         />

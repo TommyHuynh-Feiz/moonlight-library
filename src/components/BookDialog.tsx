@@ -163,7 +163,7 @@ export function BookDialog({ book, draft: startDraft, isNew: startsNew, genres, 
               onChange={(event) => change({ published: event.target.checked })} />
             <span>
               <b>Show on my Books page</b>
-              <small>Everyone sees this book there, with its stars and review. Off keeps it in the hidden library.</small>
+              <small>Everyone sees this book there, with its stars and review. Off keeps it private.</small>
             </span>
           </label>
 

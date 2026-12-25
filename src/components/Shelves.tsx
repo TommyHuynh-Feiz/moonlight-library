@@ -11,8 +11,7 @@ interface Props {
   /** True when a search or genre filter is on. */
   filtering: boolean
   onOpen: (book: Book) => void
-  /** Missing for visitors, who can only look. */
-  onAdd?: () => void
+  onAdd: () => void
   onReset: () => void
 }
 
@@ -53,23 +52,21 @@ const SAMPLE_COVERS = [
   { title: 'Wonder', color: 2, charm: 1 },
 ]
 
-function EmptyShelf({ view, onAdd }: { view: 'all' | Status; onAdd?: () => void }) {
+function EmptyShelf({ view, onAdd }: { view: 'all' | Status; onAdd: () => void }) {
   return (
     <div className="empty">
       <div className="trio" aria-hidden="true">
         {SAMPLE_COVERS.map((sample) => <Cover key={sample.title} book={sample} />)}
       </div>
       <h2>
-        {view !== 'all'
-          ? `Nothing in ${shelfLabel(view)} yet`
-          : onAdd ? 'Add your first book' : 'No books here yet'}
+        {view === 'all' ? 'Add your first book' : `Nothing in ${shelfLabel(view)} yet`}
       </h2>
       <p>
         {view === 'completed'
           ? 'Finished books land here with their stars and review.'
           : 'Books are grouped by genre, each on its own shelf.'}
       </p>
-      {onAdd && <button className="main" onClick={onAdd}>Add a book</button>}
+      <button className="main" onClick={onAdd}>Add a book</button>
     </div>
   )
 }
