@@ -100,6 +100,9 @@ down to components, which show it and call functions like `onSave` when the user
   so storing it would only create a second copy that could go out of date.
 - **How does night mode work?** Every color is a CSS variable. `<html data-theme="dark">` swaps
   the values, so no component needs to know about it, except the picture.
+- **Why does only `.scroller` scroll on phones?** If the whole page scrolls, the phone's address
+  bar slides in and out, and Safari then shifts whatever is fixed to the bottom of the screen.
+  With a still page around the scroller, the sunflowers stay put.
 - **What are the limits?** The public repo keeps its history, so a book that was on show once can
   still be found there after it is switched off.
 

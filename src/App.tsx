@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookDetails } from './components/BookDetails'
 import { Library } from './components/Library'
 import { LockScreen } from './components/LockScreen'
@@ -34,6 +34,8 @@ export function App() {
   const [casting, setCasting] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
 
+  const scroller = useRef<HTMLDivElement>(null)
+
   const inLibrary = page === 'library'
   // Waits for saving to finish, so the main site never shows the list from before it.
   const shown = useShownBooks(!inLibrary && !saving)
@@ -44,6 +46,8 @@ export function App() {
   }, [page])
   useEffect(() => {
     setOpenBook(null)
+    // On phones the scroller scrolls, everywhere else the window does.
+    scroller.current?.scrollTo(0, 0)
     window.scrollTo(0, 0)
   }, [inLibrary])
 
@@ -51,24 +55,26 @@ export function App() {
     <>
       <div className="star-fall" aria-hidden="true" />
       <Sunflowers />
-      <ThemeButton theme={theme} onToggle={toggle} />
-      {page === 'library' ? key ? (
-        <PhotoKey value={key}>
-          <Library
-            library={library} failed={failed} saving={saving} onRetry={load} edit={edit} onLock={lock}
-            view={view} theme={theme} setToast={setToast}
+      <div className="scroller" ref={scroller}>
+        <ThemeButton theme={theme} onToggle={toggle} />
+        {page === 'library' ? key ? (
+          <PhotoKey value={key}>
+            <Library
+              library={library} failed={failed} saving={saving} onRetry={load} edit={edit} onLock={lock}
+              view={view} theme={theme} setToast={setToast}
+            />
+          </PhotoKey>
+        ) : (
+          <LockScreen theme={theme} onUnlock={unlock} />
+        ) : (
+          <Site
+            page={page} theme={theme}
+            books={shown.books} failed={shown.failed} onRetry={shown.load}
+            onOpenBook={setOpenBook}
+            onOpenDoor={() => setCasting(true)}
           />
-        </PhotoKey>
-      ) : (
-        <LockScreen theme={theme} onUnlock={unlock} />
-      ) : (
-        <Site
-          page={page} theme={theme}
-          books={shown.books} failed={shown.failed} onRetry={shown.load}
-          onOpenBook={setOpenBook}
-          onOpenDoor={() => setCasting(true)}
-        />
-      )}
+        )}
+      </div>
       {openBook && <BookDetails book={openBook} onClose={() => setOpenBook(null)} />}
       {casting && (
         <MagicCircle onDone={() => {

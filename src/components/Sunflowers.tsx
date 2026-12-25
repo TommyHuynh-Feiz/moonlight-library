@@ -1,7 +1,9 @@
 // A row of sunflowers along the bottom of the screen, behind everything else.
 
 const TILE = 760
-const COPIES = 6
+// Enough to fill the screen, also when a phone is turned sideways. 363 is the narrowest
+// a tile gets. Fewer copies are less work for a phone.
+const COPIES = Math.min(6, Math.ceil(Math.max(screen.width, screen.height) / 363) + 1)
 const HEIGHT = 230
 
 interface Flower {

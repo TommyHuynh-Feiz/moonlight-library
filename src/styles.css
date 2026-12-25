@@ -981,8 +981,15 @@ li:has(input:disabled) label {
 /* ---------- The falling stars ---------- */
 .star-fall {
   position: fixed;
-  inset: -520px 0 0;
+  inset: 0;
   z-index: -1;
+  overflow: hidden;
+}
+/* One tile taller than the screen, so it can fall one tile and start over unseen. */
+.star-fall::before {
+  content: '';
+  position: absolute;
+  inset: -520px 0 0;
   background: var(--tile) calc(50% + 260px) top / 520px;
   animation: star-fall 90s linear infinite;
 }
@@ -1028,6 +1035,37 @@ li:has(input:disabled) label {
   }
   to {
     transform: skewX(1.6deg);
+  }
+}
+
+/*
+ * On phones only .scroller scrolls, and the page around it never moves. If the whole page
+ * scrolled, the address bar would slide in and out, and Safari then shifts anything that
+ * is fixed to the bottom of the screen.
+ */
+@media (pointer: coarse) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  #root {
+    position: relative;
+    isolation: isolate;
+    height: 100dvh;
+    overflow: hidden;
+    overflow: clip; /* Unlike "hidden", this can never be scrolled by accident. */
+  }
+  .sunflowers,
+  .star-fall {
+    position: absolute;
+  }
+  .scroller {
+    position: relative;
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 16px;
   }
 }
 
@@ -1476,7 +1514,8 @@ nav:not(.menu) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before {
     animation: none !important;
     transition: none !important;
   }
