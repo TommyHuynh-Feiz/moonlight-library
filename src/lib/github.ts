@@ -60,9 +60,18 @@ const asLibrary = (data: Partial<Library>): Library => ({
   checks: data.checks ?? [],
 })
 
-/** For visitors. GitHub keeps this copy for up to 5 minutes, so it can be a little behind. */
+/**
+ * For visitors. The API has the newest list, but only answers 60 times an hour for
+ * each internet connection without a key. After that, or if it fails, this uses the
+ * public copy of the file, which has no such limit but can be 5 minutes old.
+ */
 export async function readPublic(): Promise<Version> {
-  return { library: asLibrary(await request(`${FILES}/${LIBRARY_FILE}`, { cache: 'no-cache' })), sha: '' }
+  const newest = () => request(`${API}/contents/${LIBRARY_FILE}`, {
+    cache: 'no-store',
+    headers: { Accept: 'application/vnd.github.raw+json' },
+  })
+  const copy = () => request(`${FILES}/${LIBRARY_FILE}`, { cache: 'no-cache' })
+  return { library: asLibrary(await newest().catch(copy)), sha: '' }
 }
 
 /** For the editor. Always the newest version. */
