@@ -1,7 +1,7 @@
 # Moonlight
 
-A personal site in peach and pink, with a private book library. A rabbit and the sun keep watch
-by day, an owl and the moon by night. Built with React, TypeScript and Vite.
+A personal site in peach and pink, with a private book library. A rabbit sleeps in the sun
+by day and on the moon by night, above a row of sunflowers. Built with React, TypeScript and Vite.
 
 **Try it:** https://tommyhuynh-feiz.github.io/moonlight-library/
 
@@ -62,7 +62,8 @@ down to components, which show it and call functions like `onSave` when the user
 | `src/components/Site.tsx` | The main site: picture, menu, side box and the open page. |
 | `src/components/LockScreen.tsx` | Asks for the key before the library. |
 | `src/components/Library.tsx` | The private library: add, edit, remove and undo. |
-| `src/components/Guardian.tsx` | The rabbit and the owl, drawn as SVG. |
+| `src/components/Guardian.tsx`, `Rabbit.tsx` | The picture at the top, drawn as SVG. |
+| `src/components/Sunflowers.tsx` | The flowers along the bottom, drawn as SVG. |
 | `src/lib/github.ts` | Every request to GitHub: read, save, check the key. |
 | `src/lib/useLibrary.ts` | A custom hook: loads the library and saves edits one batch at a time. |
 | `src/lib/useShownBooks.ts` | A custom hook: loads the books on show for the main site. |

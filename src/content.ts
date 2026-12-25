@@ -62,7 +62,7 @@ export const aboutSite = {
     { label: 'Contact', text: 'How to reach me.' },
   ],
   tips: [
-    'The button in the top corner changes day into night. A rabbit keeps watch by day, an owl by night.',
+    'The button in the top corner changes day into night. The rabbit sleeps in the sun by day and on the moon by night.',
     'Not everything here has a button. The sleepy one at the top guards a door, so knock politely: three times.',
   ],
   builtWith: [

@@ -22,13 +22,12 @@ export function Banner({ theme, onOpenDoor }: { theme: Theme; onOpenDoor: () => 
   }
 
   const day = theme === 'light'
-  const animal = day ? 'rabbit' : 'owl'
   return (
     <div className="banner">
       <button className="guardian" onClick={knock}
         aria-label={knocks === 0
-          ? day ? 'A rabbit asleep inside the sun' : 'A sleepy owl resting on the moon'
-          : `The ${animal} is awake. ${knocks} of ${KNOCKS} stars are lit.`}>
+          ? day ? 'A rabbit asleep inside the sun' : 'A sleepy rabbit on the moon'
+          : `The rabbit is awake. ${knocks} of ${KNOCKS} stars are lit.`}>
         <Guardian theme={theme} awake={knocks > 0} lit={knocks} />
       </button>
     </div>

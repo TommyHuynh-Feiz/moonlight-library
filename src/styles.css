@@ -22,6 +22,15 @@
   --shade: #5c243499;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --tile: url('./assets/stars-light.svg');
+  --petal: #ffd154;
+  --petal-back: #ffae3d;
+  --seed: #8c4a35;
+  --seed-light: #d98d4f;
+  --leaf: #b5d694;
+  --stem: #8fbf7c;
+  --grass: #d3e6b0;
+  --flower-line: #8a4a3a;
+  --meadow: clamp(110px, 26svh, 210px);
   --card: 24px;
   --field: 16px;
   --pop: Lemonada, 'Arial Rounded MT Bold', sans-serif;
@@ -49,6 +58,14 @@
   --shade: #150a1dcc;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%234a1530' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --tile: url('./assets/stars-dark.svg');
+  --petal: #e2a04f;
+  --petal-back: #bd7443;
+  --seed: #4d2836;
+  --seed-light: #a8684f;
+  --leaf: #5f8370;
+  --stem: #4b6c62;
+  --grass: #3b5150;
+  --flower-line: #251530;
 }
 * {
   box-sizing: border-box;
@@ -825,8 +842,12 @@ details[open] summary::before {
   padding: 0 14px;
 }
 footer {
-  background: var(--pink);
-  padding-block: 22px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 10px auto calc(var(--meadow) + 12px);
+  padding: 4px 20px;
+  border-radius: 24px;
+  background: var(--panel);
   text-align: center;
   font-weight: 700;
   display: flex;
@@ -971,6 +992,45 @@ li:has(input:disabled) label {
   }
 }
 
+/* ---------- The sunflowers ---------- */
+.sunflowers {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--meadow);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sunflowers > svg:not(:first-child) {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  translate: -50%;
+}
+.sunflowers > .ground:not(:first-child) {
+  height: 19%;
+}
+/* Each row leans as one, which a phone can move without redrawing any flower. */
+.back-row,
+.front-row {
+  transform-origin: bottom;
+  animation: sway 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.front-row {
+  animation-duration: 5.5s;
+  animation-delay: -2s;
+}
+@keyframes sway {
+  from {
+    transform: skewX(-1.6deg);
+  }
+  to {
+    transform: skewX(1.6deg);
+  }
+}
+
 /* ---------- The lock in front of the library ---------- */
 .lock {
   display: grid;
@@ -980,7 +1040,7 @@ li:has(input:disabled) label {
   min-height: 100dvh;
   align-content: center;
   margin: auto;
-  padding: 64px 16px 28px;
+  padding: 64px 16px calc(var(--meadow) + 12px);
 }
 .lock .guardian-art {
   width: min(280px, 72%);
@@ -1019,7 +1079,7 @@ a {
 .site {
   max-width: 860px;
   margin: auto;
-  padding: 0 16px 28px;
+  padding: 0 16px calc(var(--meadow) + 12px);
 }
 .theme-button {
   position: absolute;
@@ -1248,6 +1308,34 @@ a.main {
 .show-shelf {
   overflow: clip;
 }
+/* The rabbit breathing, and the z's drifting up. */
+.breathe {
+  transform-origin: 0 62px;
+  animation: breathe 3.6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    transform: scaleY(1.035);
+  }
+}
+.snooze path {
+  animation: snooze 3.6s ease-in-out infinite;
+}
+.snooze path:nth-child(2) {
+  animation-delay: 0.5s;
+}
+.snooze path:nth-child(3) {
+  animation-delay: 1s;
+}
+@keyframes snooze {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 .credit {
   width: fit-content;
   margin: 10px auto 0;
@@ -1379,6 +1467,9 @@ nav:not(.menu) {
   }
   .tools {
     padding: 10px;
+  }
+  :root {
+    --meadow: clamp(110px, 26svh, 160px);
   }
   header .wrap {
     padding-top: 60px;

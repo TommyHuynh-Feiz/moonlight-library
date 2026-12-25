@@ -4,6 +4,7 @@ import { Library } from './components/Library'
 import { LockScreen } from './components/LockScreen'
 import { MagicCircle } from './components/MagicCircle'
 import { Site } from './components/Site'
+import { Sunflowers } from './components/Sunflowers'
 import { ThemeButton } from './components/ThemeButton'
 import { Toast } from './components/Toast'
 import { PAGES } from './constants'
@@ -49,6 +50,7 @@ export function App() {
   return (
     <>
       <div className="star-fall" aria-hidden="true" />
+      <Sunflowers />
       <ThemeButton theme={theme} onToggle={toggle} />
       {page === 'library' ? key ? (
         <PhotoKey value={key}>
