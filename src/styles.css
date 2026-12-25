@@ -1135,13 +1135,19 @@ a {
 .theme-button .i {
   color: var(--icon);
 }
-.banner {
-  display: grid;
-  justify-items: center;
-  padding-top: 20px;
+/* As wide as the boxes below it, so the name and the rabbit line up with them. */
+.site-header .wrap {
+  max-width: 860px;
+  padding-inline: 16px;
+}
+.site-name {
+  display: inline-block;
+  color: var(--ink);
+  font: 400 clamp(29px, 6.6vw, 54px) / 1.1 var(--pop);
+  text-decoration: none;
 }
 .guardian {
-  width: min(400px, 86%);
+  width: 100%;
   padding: 0;
   border-radius: 40px;
 }
@@ -1346,25 +1352,6 @@ a.main {
 .show-shelf {
   overflow: clip;
 }
-/* The z's drifting up while the rabbit sleeps. */
-.snooze path {
-  animation: snooze 3.6s ease-in-out infinite;
-}
-.snooze path:nth-child(2) {
-  animation-delay: 0.5s;
-}
-.snooze path:nth-child(3) {
-  animation-delay: 1s;
-}
-@keyframes snooze {
-  0%,
-  100% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 .credit {
   width: fit-content;
   margin: 10px auto 0;
@@ -1490,9 +1477,6 @@ nav:not(.menu) {
   }
   .rows > div {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .banner {
-    padding-top: 56px;
   }
   .tools {
     padding: 10px;

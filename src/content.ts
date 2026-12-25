@@ -10,7 +10,8 @@ interface Job {
 }
 
 export const site = {
-  name: 'Moonlight',
+  name: 'Moonlight', // ✏️ the big name at the top of every page
+  tagline: 'Books, stars and one sleepy rabbit', // ✏️ the small line under it
 }
 
 export const home = {
@@ -62,7 +63,7 @@ export const aboutSite = {
     { label: 'Contact', text: 'How to reach me.' },
   ],
   tips: [
-    'The button in the top corner changes day into night. The rabbit sleeps in the sun by day and on the moon by night.',
+    'The button in the top corner changes day into night. The rabbit sleeps in the sun by day and in the moon by night.',
     'Not everything here has a button. The sleepy one at the top guards a door, so knock politely: three times.',
   ],
   builtWith: [

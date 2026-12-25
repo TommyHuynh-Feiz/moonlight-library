@@ -1,5 +1,5 @@
 import type { Theme } from '../lib/useTheme'
-import { LINE, LyingRabbit, SittingRabbit, Snooze } from './Rabbit'
+import { LINE, Rabbit } from './Rabbit'
 
 interface Props {
   theme: Theme
@@ -9,93 +9,90 @@ interface Props {
   lit?: number
 }
 
-/** The moon is drawn at this size, so it looks as big as the sun. */
-const MOON_SIZE = 0.84
-
 /**
- * The picture at the top: a rabbit asleep inside the sun by day, and on the moon with a
- * star by night. Pure drawing, no logic.
+ * The picture at the top: a rabbit asleep in the middle of the sun by day, and in the
+ * middle of the moon by night. Both are the same circle, so they are equally big.
+ * Pure drawing, no logic.
  */
 export function Guardian({ theme, awake = false, lit = 0 }: Props) {
   const day = theme === 'light'
   return (
     <svg className="guardian-art" viewBox="120 0 400 325" aria-hidden="true">
       <defs>
-        <linearGradient id="moon-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#fff0b8" />
-          <stop offset="1" stopColor="#ffc46b" />
-        </linearGradient>
-        <linearGradient id="sun-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ffdf9e" />
-          <stop offset="1" stopColor="#ffb592" />
-        </linearGradient>
-        <linearGradient id="nest-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ffb868" />
-          <stop offset="1" stopColor="#ff9a86" />
-        </linearGradient>
+        <Fill id="sun-fill" from="#ffdf9e" to="#ffb592" />
+        <Fill id="sun-nest" from="#ffb868" to="#ff9a86" />
+        <Fill id="moon-fill" from="#fff6d2" to="#ffdc92" />
+        <Fill id="moon-nest" from="#ffd384" to="#f6b27c" />
       </defs>
-      {day ? (
-        <>
-          <Sun />
-          {/* Made a little smaller, to fit inside the sun. */}
-          <g transform="translate(320 247) scale(.86) translate(-326 -250)"><LyingRabbit awake={awake} /></g>
-          <g transform="translate(-8 -20)"><StarKey lit={lit} /></g>
-        </>
-      ) : (
-        <>
-          <NightSky />
-          {/* Drawn bigger, then shrunk around its middle to match the sun. */}
-          <g transform={`translate(320 166) scale(${MOON_SIZE}) translate(-320 -166)`}>
-            <Glow />
-            <Moon />
-            <g transform="translate(320 138)">
-              <SittingRabbit awake={awake} />
-            </g>
-          </g>
-          {!awake && <g transform="translate(252 124) scale(.8)"><Snooze /></g>}
-          <g transform="translate(-23 9)"><StarKey lit={lit} /></g>
-        </>
-      )}
+      {day ? <SunBehind /> : <MoonBehind />}
+      <circle cx="320" cy="165" r="122" fill={day ? 'url(#sun-fill)' : 'url(#moon-fill)'} />
+      {!day && <Craters />}
+      {/* The soft place it lies on */}
+      <path d="M205.500 207Q320 245 434.500 207A122 122 0 0 1 205.500 207Z" fill={day ? 'url(#sun-nest)' : 'url(#moon-nest)'} />
+      <circle cx="320" cy="165" r="122" fill="none" stroke={LINE} strokeWidth="3.5" />
+      <path d="M216 138A108 108 0 0 1 268 70" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".75" />
+      {/* 318, 176 is the middle of the rabbit as the eye sees it: ears weigh less than the body. */}
+      <g transform="translate(320 165) scale(.86) translate(-318 -176)"><Rabbit awake={awake} /></g>
+      <g fill={day ? '#fff' : '#6b4b7c'} opacity=".95">
+        <path d="M130 290a17 17 0 0 1 24-22 23 23 0 0 1 42 4 15 15 0 0 1 5 29h-60a11 11 0 0 1-11-11z" />
+        <path d="M444 300a15 15 0 0 1 21-19 21 21 0 0 1 38 3 13 13 0 0 1 4 26h-53a10 10 0 0 1-10-10z" />
+      </g>
+      <g transform="translate(-8 -20)"><StarKey lit={lit} /></g>
     </svg>
   )
 }
 
-/** A crescent lying on its back, like a cradle. */
-function Moon() {
+function Fill({ id, from, to }: { id: string; from: string; to: string }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop stopColor={from} />
+      <stop offset="1" stopColor={to} />
+    </linearGradient>
+  )
+}
+
+/** The rays. */
+function SunBehind() {
+  return (
+    <g fill="#ffc97c" stroke={LINE} strokeWidth="3" strokeLinejoin="round">
+      {Array.from({ length: 12 }, (_, index) => (
+        <path key={index} d="M303 52Q321 34 318 8 339 27 337 52Z" transform={`rotate(${index * 30} 320 165)`} />
+      ))}
+    </g>
+  )
+}
+
+/** Moonlight as wide as the sun's rays, stars, and one star that holds the key. */
+function MoonBehind() {
   return (
     <>
-      <path d="M176 110A152 152 0 1 0 464 110 145 145 0 0 1 176 110Z" fill="url(#moon-fill)"
-        stroke={LINE} strokeWidth="4.200" strokeLinejoin="round" />
-      <path d="M228 260A137 137 0 0 0 330 295" fill="none" stroke="#fff" strokeWidth="6"
-        strokeLinecap="round" opacity=".7" />
+      <circle cx="320" cy="165" r="157" fill="#ffd9a8" opacity=".12" />
+      <circle cx="320" cy="165" r="140" fill="#ffd9a8" opacity=".16" />
+      <NightSky />
+      <svg x="442" y="66" width="28" height="28" viewBox="-1 -1 26 26" fill="#ffd58a" stroke={LINE} strokeWidth="2.400" strokeLinejoin="round">
+        <use href="#star" />
+      </svg>
     </>
   )
 }
 
-/** A round sun with a soft nest at the bottom for the rabbit. */
-function Sun() {
+function Craters() {
   return (
     <>
-      <g fill="#ffc97c" stroke={LINE} strokeWidth="3" strokeLinejoin="round">
-        {Array.from({ length: 12 }, (_, index) => (
-          <path key={index} d="M303 52Q321 34 318 8 339 27 337 52Z" transform={`rotate(${index * 30} 320 165)`} />
-        ))}
+      <path d="M357 48.800A122 122 0 0 1 357 281.200 150 150 0 0 0 357 48.800Z" fill="#f5b56e" opacity=".38" />
+      <g fill="#f7c67d" opacity=".75">
+        <circle cx="378" cy="92" r="14" /><circle cx="407" cy="124" r="8" /><circle cx="344" cy="68" r="7" />
+        <circle cx="226" cy="172" r="7" />
       </g>
-      <circle cx="320" cy="165" r="122" fill="url(#sun-fill)" />
-      <path d="M214 225Q320 263 426 225A122 122 0 0 1 214 225Z" fill="url(#nest-fill)" />
-      <circle cx="320" cy="165" r="122" fill="none" stroke={LINE} strokeWidth="3.5" />
-      <path d="M216 138A108 108 0 0 1 268 70" fill="none" stroke="#fff" strokeWidth="6"
-        strokeLinecap="round" opacity=".75" />
-      <g fill="#fff" opacity=".95">
-        <path d="M130 290a17 17 0 0 1 24-22 23 23 0 0 1 42 4 15 15 0 0 1 5 29h-60a11 11 0 0 1-11-11z" />
-        <path d="M444 300a15 15 0 0 1 21-19 21 21 0 0 1 38 3 13 13 0 0 1 4 26h-53a10 10 0 0 1-10-10z" />
+      <g fill="none" stroke="#e3a05c" strokeWidth="2.400" strokeLinecap="round" opacity=".7">
+        <path d="M366 88a14 14 0 0 1 12-10M401 121a8 8 0 0 1 6-5M339 65a7 7 0 0 1 5-4" />
       </g>
     </>
   )
 }
 
 function NightSky() {
-  const stars = [[150, 60, 22], [212, 28, 14], [430, 34, 20], [488, 84, 14], [140, 190, 14], [486, 214, 22]]
+  const stars = [[150, 60, 22], [212, 28, 14], [430, 34, 20], [488, 84, 14], [140, 190, 14], [500, 246, 20]]
   return (
     <g fill="#ffe3b0">
       {stars.map(([x = 0, y = 0, size = 0], index) => (
@@ -105,16 +102,6 @@ function NightSky() {
         </svg>
       ))}
     </g>
-  )
-}
-
-/** Soft light around the rabbit on the moon. */
-function Glow() {
-  return (
-    <>
-      <circle cx="320" cy="150" r="138" fill="#ffb3c7" opacity=".14" />
-      <circle cx="320" cy="150" r="108" fill="#ffc79a" opacity=".14" />
-    </>
   )
 }
 

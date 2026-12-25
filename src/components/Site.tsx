@@ -4,9 +4,9 @@ import * as content from '../content'
 import type { Theme } from '../lib/useTheme'
 import type { Book, Page } from '../types'
 import { AboutMe, AboutSite, Contact, Home, Now } from './Pages'
-import { Banner } from './Banner'
 import { BooksPage } from './BooksPage'
 import { SmallStars } from './BookCard'
+import { SiteHeader } from './SiteHeader'
 
 interface Props {
   page: Exclude<Page, 'library'>
@@ -19,7 +19,7 @@ interface Props {
   onOpenDoor: () => void
 }
 
-/** The main site: picture, menu, a small side box and the open page. */
+/** The main site: name and picture, menu, a small side box and the open page. */
 export function Site({ page, theme, books, failed, onRetry, onOpenBook, onOpenDoor }: Props) {
   const main = useRef<HTMLElement>(null)
   const firstPage = useRef(true)
@@ -44,21 +44,23 @@ export function Site({ page, theme, books, failed, onRetry, onOpenBook, onOpenDo
   }
 
   return (
-    <div className="site">
-      <Banner theme={theme} onOpenDoor={onOpenDoor} />
-      <nav className="menu" aria-label="Pages">
-        {PAGES.map((item) => (
-          <a key={item.page} href={`#${item.page}`} aria-current={item.page === page ? 'page' : undefined}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
-      <div className="columns">
-        <main ref={main} tabIndex={-1}>{pages[page]}</main>
-        <SideBox books={books ?? []} onOpenBook={onOpenBook} />
+    <>
+      <SiteHeader theme={theme} onOpenDoor={onOpenDoor} />
+      <div className="site">
+        <nav className="menu" aria-label="Pages">
+          {PAGES.map((item) => (
+            <a key={item.page} href={`#${item.page}`} aria-current={item.page === page ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div className="columns">
+          <main ref={main} tabIndex={-1}>{pages[page]}</main>
+          <SideBox books={books ?? []} onOpenBook={onOpenBook} />
+        </div>
+        <p className="credit">{content.site.name}, made with love and star dust</p>
       </div>
-      <p className="credit">{content.site.name}, made with love and star dust</p>
-    </div>
+    </>
   )
 }
 
