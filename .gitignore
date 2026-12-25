@@ -1,0 +1,8 @@
+node_modules
+dist
+.claude
+*.local
+
+# Unfinished work, kept on this computer only
+drafts
+.env
