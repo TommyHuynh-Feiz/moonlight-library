@@ -12,6 +12,7 @@ by day and on the moon by night, above a row of sunflowers. Built with React, Ty
 - Everyone sees the books on show. Only the owner, with the key, can open and edit the library,
   and it is the same on every device
 - Shelves by status, with a section for each genre
+- Tap a book to look at it, then press Edit to change it
 - Add, edit, remove (with Undo), search and sort
 - Star ratings and reviews for finished books
 - Your own photos as book covers

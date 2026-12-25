@@ -5,6 +5,7 @@ import { newPhoto, type Edit } from '../lib/github'
 import type { Theme } from '../lib/useTheme'
 import { whyNotSaved, type Failure } from '../lib/useLibrary'
 import type { Book, CheckItem, Library as LibraryData, SortBy, ToastMessage, View } from '../types'
+import { BookDetails } from './BookDetails'
 import { BookDialog } from './BookDialog'
 import { Checklist } from './Checklist'
 import { GenreChips } from './GenreChips'
@@ -45,8 +46,9 @@ export function Library({ library, failed, saving, onRetry, edit, onLock, view, 
   const [genreFilter, setGenreFilter] = useState('')
   const [sortBy, setSortBy] = useState<SortBy>('new')
 
-  // The book that is open. `draft` holds unsaved typing after "Keep editing".
-  const [open, setOpen] = useState<{ book: Book; draft?: Book } | null>(null)
+  // The book that is open. It opens to look at first, and `editing` is on after pressing Edit.
+  // `draft` holds unsaved typing after "Keep editing".
+  const [open, setOpen] = useState<{ book: Book; editing: boolean; draft?: Book } | null>(null)
 
   // Worked out from the state on every render, so they can never be out of date.
   const genres = genresOf(books)
@@ -56,7 +58,7 @@ export function Library({ library, failed, saving, onRetry, edit, onLock, view, 
   function startBook(startGenre = genre || 'Romance') {
     const status = view === 'all' || view === 'checklist' ? 'want' : view
     setToast(null)
-    setOpen({ book: newBook(startGenre, status) })
+    setOpen({ book: newBook(startGenre, status), editing: true })
   }
 
   /** Throws if it could not be saved, so the dialog can stay open and say why. */
@@ -102,7 +104,7 @@ export function Library({ library, failed, saving, onRetry, edit, onLock, view, 
     if (unsaved) {
       setToast({
         text: 'Closed without saving',
-        action: { label: 'Keep editing', run: () => setOpen({ book, draft: unsaved }) },
+        action: { label: 'Keep editing', run: () => setOpen({ book, editing: true, draft: unsaved }) },
       })
     }
   }
@@ -167,7 +169,7 @@ export function Library({ library, failed, saving, onRetry, edit, onLock, view, 
               books={shown}
               view={view}
               filtering={search.trim() !== '' || genre !== ''}
-              onOpen={(book) => { setToast(null); setOpen({ book }) }}
+              onOpen={(book) => { setToast(null); setOpen({ book, editing: false }) }}
               onAdd={() => startBook()}
               onReset={() => { setSearch(''); setGenreFilter('') }}
             />
@@ -182,7 +184,14 @@ export function Library({ library, failed, saving, onRetry, edit, onLock, view, 
         <button disabled={saving} onClick={onLock}>Lock the library</button>
       </footer>
 
-      {open && (
+      {open && !open.editing && (
+        <BookDetails
+          book={open.book}
+          onClose={() => setOpen(null)}
+          onEdit={() => setOpen({ ...open, editing: true })}
+        />
+      )}
+      {open?.editing && (
         <BookDialog
           key={open.book.id}
           book={open.book}

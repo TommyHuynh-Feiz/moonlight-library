@@ -11,7 +11,7 @@ export type SortBy = 'new' | 'title' | 'author' | 'rating'
 
 export type IconName =
   | 'moon' | 'sun' | 'star' | 'heart' | 'bow' | 'spark' | 'rabbit'
-  | 'book' | 'bag' | 'check' | 'plus' | 'photo' | 'x'
+  | 'book' | 'bag' | 'check' | 'plus' | 'pencil' | 'photo' | 'x'
 
 export interface Book {
   id: string

@@ -5,8 +5,15 @@ import { SmallStars } from './BookCard'
 import { Cover } from './Cover'
 import { Icon } from './Icon'
 
-/** What a visitor sees after tapping a book: everything about it, nothing to change. */
-export function BookDetails({ book, onClose }: { book: Book; onClose: () => void }) {
+interface Props {
+  book: Book
+  onClose: () => void
+  /** Only in the private library. Adds the Edit button, and what only the owner needs to know. */
+  onEdit?: () => void
+}
+
+/** What you see after tapping a book: everything about it, nothing to change by accident. */
+export function BookDetails({ book, onClose, onEdit }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     dialog.current?.showModal()
@@ -34,10 +41,17 @@ export function BookDetails({ book, onClose }: { book: Book; onClose: () => void
             <p>{shelfLabel(book.status)}</p>
             {finishedOn && <p>Finished {finishedOn}</p>}
             {finished && book.rating > 0 && <SmallStars rating={book.rating} />}
+            {onEdit && <p className="hint">{book.published ? 'On your Books page' : 'Only in your library'}</p>}
           </div>
         </div>
         {finished && book.review && <p className="rate review">{book.review}</p>}
+        {onEdit && finished && !book.review && <p className="hint">No review yet. Press Edit to write one.</p>}
       </div>
+      {onEdit && (
+        <div className="foot">
+          <button type="button" className="main" onClick={onEdit}><Icon name="pencil" />Edit</button>
+        </div>
+      )}
     </dialog>
   )
 }
